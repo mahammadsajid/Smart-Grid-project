@@ -1,0 +1,6 @@
+{
+  "name": "Energy Consumption Forecasting in Smart Grids",
+  "description": "National smart grid demand load telemetry, machine learning consumption models (LSTM, ARIMA, XGBoost), and dispatch optimization advisory portal.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

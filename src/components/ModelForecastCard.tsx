@@ -19,8 +19,8 @@ export const ModelForecastCard: React.FC<ModelForecastCardProps> = ({
         return <BrainCircuit className="h-6 w-6 text-blue-600 group-hover:rotate-6 transition-transform duration-300" />;
       case "arima":
         return <Cpu className="h-6 w-6 text-emerald-600 group-hover:rotate-6 transition-transform duration-300" />;
-      case "xgboost":
-        return <Flame className="h-6 w-6 text-sky-600 group-hover:rotate-6 transition-transform duration-300" />;
+      case "prophet":
+        return <TrendingUp className="h-6 w-6 text-indigo-600 group-hover:rotate-6 transition-transform duration-300" />;
       default:
         return <TrendingUp className="h-6 w-6 text-blue-650" />;
     }

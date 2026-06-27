@@ -21,6 +21,8 @@ export interface ModelMetrics {
   accuracy: number; // %
   mae: number; // kWh
   description: string;
+  whyUsed: string;
+  whatItShowed: string;
   predictions: ForecastPoint[];
 }
 

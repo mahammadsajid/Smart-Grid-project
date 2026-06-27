@@ -89,8 +89,8 @@ export function generateHistoricData(householdId: string = "All", days: number =
 const hours24 = Array.from({ length: 24 }, (_, i) => `${String(i).padStart(2, "0")}:00`);
 
 const actualEnergyProfile24 = [
-  240, 210, 190, 180, 185, 205, 310, 420, 480, 450, 410, 395, 
-  380, 370, 385, 410, 490, 610, 680, 710, 640, 520, 380, 290
+  240000, 210000, 190000, 180000, 185000, 205000, 310000, 420000, 480000, 450000, 410000, 395000, 
+  380000, 370000, 385000, 410000, 490000, 610000, 680000, 710000, 640000, 520000, 380000, 290000
 ];
 
 export const FORECAST_MODELS: ModelMetrics[] = [
@@ -99,16 +99,18 @@ export const FORECAST_MODELS: ModelMetrics[] = [
     name: "LSTM",
     displayName: "LSTM Deep Neural Network",
     accuracy: 98.6,
-    mae: 1.45,
+    mae: 1450,
     description: "Long Short-Term Memory recurrent neural network tailored to capturing complex multi-day sequential dependencies and environmental variables (temperature, radiation). Excellent accuracy for highly variable residential nodes.",
+    whyUsed: "Used to capture non-linear, high-dimensional temporal relationships and hidden long-term sequential dependencies in energy consumption. Unlike traditional statistical models, it can incorporate exogenous factors like hourly ambient temperature, humidity, and solar radiation profiles.",
+    whatItShowed: "Showed high adaptation to rapid load shifts during sudden hot hours, matching peak afternoon AC cooling surges and Diwali evening illumination loads with a 98.6% accuracy rate, but exhibited slight peak-smoothing on rare, extreme localized transients.",
     predictions: hours24.map((time, idx) => {
       const act = actualEnergyProfile24[idx];
       // LSTM is highly accurate but slightly smooths extreme peaks
-      const noise = idx === 19 ? -15 : (Math.random() * 8 - 4);
+      const noise = idx === 19 ? -15000 : (Math.random() * 8000 - 4000);
       return {
         timeLabel: time,
         actual: act,
-        predicted: +(act + noise).toFixed(1)
+        predicted: Math.round(act + noise)
       };
     })
   },
@@ -117,39 +119,44 @@ export const FORECAST_MODELS: ModelMetrics[] = [
     name: "ARIMA",
     displayName: "ARIMA (Autoregressive Integrated Moving Average)",
     accuracy: 92.1,
-    mae: 4.88,
+    mae: 4880,
     description: "Classic statistical linear baseline model focusing on auto-correlation and seasonal patterns. Shows moderate lag on instant weather anomalies or massive temperature switches, but delivers highly consistent mid-day forecasting.",
+    whyUsed: "Used as a robust linear statistical baseline that leverages auto-correlation of historical load lags. It is highly effective for stable, stationary daily load patterns and requires zero deep learning training overhead or GPU resources.",
+    whatItShowed: "Showed very stable, reliable prediction bounds during standard operations, but struggled with a noticeable 1-2 hour temporal lag during sudden weather emergencies (like monsoon cyclones) or rapid thermal stresses due to its linear, past-dependent structure.",
     predictions: hours24.map((time, idx) => {
       const act = actualEnergyProfile24[idx];
       // ARIMA lag: slightly delayed response to sudden slopes
       let arimaPred = act;
       if (idx > 0) {
-        arimaPred = actualEnergyProfile24[idx - 1] * 0.8 + act * 0.2 + (Math.random() * 20 - 10);
+        arimaPred = actualEnergyProfile24[idx - 1] * 0.8 + act * 0.2 + (Math.random() * 20000 - 10000);
       } else {
-        arimaPred = act - 15;
+        arimaPred = act - 15000;
       }
       return {
         timeLabel: time,
         actual: act,
-        predicted: +(Math.max(100, arimaPred)).toFixed(1)
+        predicted: Math.round(Math.max(100000, arimaPred))
       };
     })
   },
   {
-    id: "xgboost",
-    name: "XGBoost",
-    displayName: "XGBoost Gradient Tree Boosting",
-    accuracy: 96.4,
-    mae: 2.31,
-    description: "Highly optimized gradient boosted decision trees. Leverages meteorological factors and temporal indexes. Fast to train, excellent for structural data, though slightly over-predicts rapid ramp downs.",
+    id: "prophet",
+    name: "Prophet",
+    displayName: "Meta Prophet Forecasting Model",
+    accuracy: 95.8,
+    mae: 2150,
+    description: "Meta's highly popular additive regression model. Excels at fitting non-linear trends with multiple seasonal cycles (daily, weekly) and holiday effects. Extremely robust to missing data and structural changes.",
+    whyUsed: "Used to model additive time series trends where non-linear growth is combined with multi-period seasonality (daily, weekly) and specific holiday effects (like national holidays or festival schedules). It is extremely robust to missing telemetry packets and sudden extreme outliers.",
+    whatItShowed: "Showed exceptional performance in separating domestic weekly rhythms (weekday office runs vs. weekend domestic rest curves). It successfully predicted the evening cooking peaks while remaining resilient to random telemetry transmission drops.",
     predictions: hours24.map((time, idx) => {
       const act = actualEnergyProfile24[idx];
-      // XGBoost overshoots transient sections slightly
-      const errorFactor = (idx >= 21) ? 18 : (Math.random() * 14 - 7);
+      // Prophet models daily/weekly seasonality cleanly with minimal noise
+      const seasonalityDev = Math.sin((idx - 6) * Math.PI / 12) * 12000;
+      const noise = (Math.random() * 10000 - 5000);
       return {
         timeLabel: time,
         actual: act,
-        predicted: +(act + errorFactor).toFixed(1)
+        predicted: Math.round(act + seasonalityDev * 0.4 + noise)
       };
     })
   }
